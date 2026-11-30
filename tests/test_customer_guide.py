@@ -170,8 +170,15 @@ def test_published_glm_canary_numbers_are_recomputed_from_its_exact_command(
     calibration_count = min(run_config.calibrate_n, replay_count)
     assert (len(setup), calibration_count, replay_count) == (2, 1, 1)
     assert run_config.max_output_tokens_cap == 720
-    assert plan["may_start"] is True
-    assert plan["status"] == "within_configured_harness_warning_budget"
+    # The published snapshot is historical: its quota arithmetic stays valid,
+    # but it must stop authorizing traffic when its verification expires.
+    fresh = plan["rate_limit_snapshot_freshness"]["fresh"]
+    assert plan["may_start"] is fresh
+    assert plan["status"] == (
+        "within_configured_harness_warning_budget" if fresh else "refused")
+    if not fresh:
+        assert len(plan["refusal_reasons"]) == 1
+        assert "rate-limit snapshot" in plan["refusal_reasons"][0]
     assert plan["planned_physical_attempts_worst_case"] == 12
     assert plan["windows"]["input_tokens_per_minute"][
         "planned_peak"] == 89_142

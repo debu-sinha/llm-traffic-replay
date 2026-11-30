@@ -175,8 +175,14 @@ def test_exact_notebook_canary_has_one_replay_and_passes_offline_quota_plan(
     assert len(setup) == 2
     assert min(rc.calibrate_n, replay_count) == 1
     assert len(setup) + min(rc.calibrate_n, replay_count) + replay_count == 4
-    assert plan["may_start"] is True
-    assert plan["status"] == "within_configured_harness_warning_budget"
+    # Historical quota facts do not constitute current authorization to run.
+    fresh = plan["rate_limit_snapshot_freshness"]["fresh"]
+    assert plan["may_start"] is fresh
+    assert plan["status"] == (
+        "within_configured_harness_warning_budget" if fresh else "refused")
+    if not fresh:
+        assert len(plan["refusal_reasons"]) == 1
+        assert "rate-limit snapshot" in plan["refusal_reasons"][0]
     assert plan["logical_replay_requests"] == 1
     assert plan["planned_physical_attempts_worst_case"] == 12
     assert rc.endpoint["extra_body"] == {"reasoning_effort": "none"}

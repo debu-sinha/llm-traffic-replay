@@ -442,7 +442,8 @@ def _read_stable_bytes(path: str, *, input_kind: str | None = None) \
     if not stat.S_ISREG(path_info.st_mode):
         raise ValueError(f"workload input is not a regular file: {source}")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) \
-        | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_CLOEXEC", 0)
+        | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_CLOEXEC", 0) \
+        | getattr(os, "O_BINARY", 0)
     try:
         fd = os.open(source, flags)
     except OSError as exc:
@@ -538,7 +539,8 @@ def _snapshot_run_inputs(rc: RunConfig, directory: Path) \
         snapshot_parent = directory / key
         snapshot_parent.mkdir(mode=0o700)
         snapshot = snapshot_parent / Path(original).name
-        fd = os.open(snapshot, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        fd = os.open(snapshot, os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                     | getattr(os, "O_BINARY", 0), 0o600)
         try:
             view = memoryview(raw)
             while view:

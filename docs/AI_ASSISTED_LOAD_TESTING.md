@@ -82,7 +82,7 @@ required value cannot be discovered safely.
 
 ## Profile from logs
 
-> Inspect only the schema—not sensitive content—of `YOUR_USAGE_LOG`. Run
+> Inspect only the schema of `YOUR_USAGE_LOG`, excluding sensitive content. Run
 > `scripts/profile_from_logs.py` with the correct input, output, cached-token or
 > cache-fraction fields. Prefer empirical-joint mode when preserving observed
 > correlations matters. Validate and sample the resulting content-free profile,

@@ -6525,7 +6525,7 @@ def _html_customer_latency_chart(first: dict, e2e: dict,
             f"</span>{html.escape(plain_label)}</div>"
             + "".join(
                 f"<div>{by_position[position]:,.0f} ms</div>"
-                if position in by_position else "<div>—</div>"
+                if position in by_position else "<div>Not available</div>"
                 for position in range(len(quantiles))))
     return (
         "<div class='latency-scale-note'>Both charts use the same scale · "
